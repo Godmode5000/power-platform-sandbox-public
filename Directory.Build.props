@@ -1,0 +1,19 @@
+<Project>
+  <!--
+    Applies to every .NET project in the repository.
+    - Compiler and NuGet warnings are errors, including NuGet vulnerability warnings (NU1901-NU1904).
+      MSBuild engine warnings (MSBxxxx) are NOT escalated (MSBuildTreatWarningsAsErrors is not set).
+    - NuGetAudit checks direct AND transitive packages against the GitHub Advisory Database.
+    - Lock files (packages.lock.json) pin the full dependency graph, including transitive packages.
+  -->
+  <PropertyGroup>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <NuGetAudit>true</NuGetAudit>
+    <NuGetAuditMode>all</NuGetAuditMode>
+    <NuGetAuditLevel>low</NuGetAuditLevel>
+    <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
+    <!-- CI sets ContinuousIntegrationBuild=true: restore then fails if the lock file is out of date. -->
+    <RestoreLockedMode Condition="'$(ContinuousIntegrationBuild)' == 'true'">true</RestoreLockedMode>
+    <Deterministic>true</Deterministic>
+  </PropertyGroup>
+</Project>

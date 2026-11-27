@@ -1,0 +1,26 @@
+# Version updates. Every update arrives as a pull request and must pass CI (ci-ok).
+# NuGet: versions are pinned exactly and lock files are committed; Dependabot updates both.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      github-actions:
+        patterns: ['*']
+
+  - package-ecosystem: nuget
+    directories:
+      - /src/plugins/*
+      - /src/solutions/*
+      - /tests/plugins/*
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    groups:
+      # The plugin and solution MSBuild packages ship together; keep their versions equal.
+      powerapps-msbuild:
+        patterns: ['Microsoft.PowerApps.MSBuild.*']
+      test-tooling:
+        patterns: ['Microsoft.NET.Test.Sdk', 'xunit*', 'Moq']

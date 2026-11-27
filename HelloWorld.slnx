@@ -1,0 +1,10 @@
+<Solution>
+  <Folder Name="/src/" />
+  <Folder Name="/src/plugins/">
+    <Project Path="src/plugins/HelloWorld.Plugins/HelloWorld.Plugins.csproj" />
+  </Folder>
+  <Folder Name="/tests/" />
+  <Folder Name="/tests/plugins/">
+    <Project Path="tests/plugins/HelloWorld.Plugins.Tests/HelloWorld.Plugins.Tests.csproj" />
+  </Folder>
+</Solution>

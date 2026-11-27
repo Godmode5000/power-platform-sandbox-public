@@ -1,0 +1,48 @@
+// Power Platform dev container: the Microsoft Power Platform tools. Dev environment only.
+// Docs: README.md and docs/customer-setup.md.
+{
+  "name": "Power Platform Sandbox",
+
+  // Pinned by tag AND digest. Never use `latest`. Change both together.
+  // Replace this line with an image you build and host yourself (docs/customer-setup.md).
+  // This reference is the template author's image and is NOT publicly available.
+  "image": "ghcr.io/godmode5000/pp-sandbox:0.1.0@sha256:ff354c99ff6f81e9521fa7efb26afe3117c1cc684af43297afabf52be28c6bf5",
+
+  "remoteUser": "vscode",
+
+  "hostRequirements": { "cpus": 4, "memory": "8gb", "storage": "32gb" },
+
+  // Codespaces offers to set these when they are missing. They are plain
+  // environment variables inside the container; none of them is a credential.
+  "secrets": {
+    "PP_DEV_URL":   { "description": "Dataverse URL of the DEVELOPMENT environment, e.g. https://<org>.crm4.dynamics.com. Agents and the Dataverse MCP server use it; nothing can verify that it is not Production, so double-check it." },
+    "PP_TENANT_ID": { "description": "Microsoft Entra tenant ID (GUID) used for az sign-in." },
+    "AZDO_ORG":     { "description": "Azure DevOps organization name (the part after https://dev.azure.com/)." }
+  },
+
+  // Prints every tool version and exits non-zero if a required tool is missing.
+  // A failure doesn't block the codespace: it still opens, and the error is shown
+  // in the creation log (Command Palette: "Codespaces: View Creation Log").
+  "postCreateCommand": "ppstatus -VersionsOnly -Strict",
+
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "microsoft-IsvExpTools.powerplatform-vscode",
+        "ms-dotnettools.csdevkit",
+        "ms-dotnettools.csharp",
+        "dbaeumer.vscode-eslint",
+        "esbenp.prettier-vscode",
+        "ms-azure-devops.azure-pipelines",
+        "redhat.vscode-yaml",
+        "redhat.vscode-xml",
+        "eamodio.gitlens",
+        "ms-vscode.powershell",
+        "humao.rest-client",
+        "ms-playwright.playwright",
+        "GitHub.copilot",
+        "GitHub.copilot-chat"
+      ]
+    }
+  }
+}

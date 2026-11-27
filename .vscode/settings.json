@@ -1,0 +1,13 @@
+{
+  // Shared workspace settings. Agent tool approvals are deliberately NOT
+  // configured here: keep Copilot on "Manual permissions" (the default) and
+  // never commit auto-approve settings. See docs/mcp.md.
+  "editor.formatOnSave": true,
+  "files.eol": "\n",
+  "files.insertFinalNewline": true,
+  "files.trimTrailingWhitespace": true,
+  "dotnet.defaultSolution": "HelloWorld.slnx",
+  "powershell.codeFormatting.preset": "OTBS",
+  "[xml]": { "editor.formatOnSave": false },
+  "files.exclude": { "**/bin": true, "**/obj": true }
+}

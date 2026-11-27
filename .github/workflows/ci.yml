@@ -1,0 +1,154 @@
+# CI for pull requests and main.
+#
+# Offline and tenant-independent: no secrets, no sign-in, nothing contacts Dataverse, Azure DevOps
+# or any Power Platform endpoint. Outbound traffic goes to GitHub and NuGet only.
+# This repository has no deployment, Solution Checker (pac solution check) or OIDC.
+#
+# The steps are the commands from README.md ("Build and test"), so local runs and CI match.
+# Actions are pinned to full commit SHAs (Dependabot updates them; see .github/dependabot.yml).
+name: ci
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  schedule:
+    - cron: '17 5 * * 1' # Mondays: NuGetAudit fails the build when a new advisory appears, even without code changes
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  ContinuousIntegrationBuild: 'true' # Directory.Build.props: locked restore, so out-of-date lock files fail
+  DOTNET_NOLOGO: '1'
+  DOTNET_CLI_TELEMETRY_OPTOUT: '1'
+
+jobs:
+  mcp-guards:
+    name: MCP guard tests (offline)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # Static checks start no server; -IncludeRuntime adds a LOCAL fake azure-devops server.
+      # Every real server command, pac, dnx and az is replaced by a stub that fails the run if launched.
+      - name: MCP configuration and PP_DEV_URL guard tests
+        shell: pwsh
+        run: ./tests/scripts/Test-McpServers.Tests.ps1 -IncludeRuntime
+
+  build:
+    name: Build, test and package
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+          cache: true
+          cache-dependency-path: '**/packages.lock.json'
+
+      - name: .NET SDK
+        run: dotnet --version
+
+      - name: Restore (locked)
+        run: dotnet restore HelloWorld.slnx
+
+      - name: Build plugin and tests (warnings are errors)
+        run: dotnet build HelloWorld.slnx -c Release --no-restore
+
+      - name: Unit tests
+        run: dotnet test HelloWorld.slnx -c Release --no-build --logger trx --results-directory "$RUNNER_TEMP/test-results"
+
+      - name: Upload test results
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: test-results
+          path: ${{ runner.temp }}/test-results
+          retention-days: 7
+          if-no-files-found: warn
+
+      - name: Pack solution (unmanaged + managed)
+        run: dotnet build src/solutions/HelloWorld -c Release -p:SolutionPackageType=Both
+
+      - name: Solution package checker tests (fixtures)
+        shell: pwsh
+        run: ./tests/scripts/Test-SolutionPackage.Tests.ps1
+
+      - name: Validate solution packages
+        shell: pwsh
+        run: ./scripts/Test-SolutionPackage.ps1 -SolutionProject src/solutions/HelloWorld/HelloWorld.cdsproj
+
+      # Scratch solution workflow: scaffold into a temp folder outside the repository, real build,
+      # Test-SolutionPackage.ps1 on both packages, and the removal guards. pac, az and dnx are stubs that fail
+      # the run if launched. Runs before the next step, which proves nothing leaked into the repository.
+      - name: Scratch solution tests
+        shell: pwsh
+        run: ./tests/scripts/Test-ScratchSolution.Tests.ps1
+
+      - name: Build changed no tracked files
+        run: |
+          changes="$(git status --porcelain)"
+          if [ -n "$changes" ]; then
+            echo "::error::The build changed or added files that aren't ignored (for example a lock file):"
+            echo "$changes"
+            exit 1
+          fi
+
+      - name: Stage sample packages
+        run: |
+          out="$RUNNER_TEMP/packages"
+          mkdir -p "$out"
+          cp src/solutions/HelloWorld/bin/Release/HelloWorld.zip src/solutions/HelloWorld/bin/Release/HelloWorld_managed.zip "$out/"
+          if unzip -Z1 "$out/HelloWorld.zip" | grep -qi '\.dll$'; then
+            plugin="- The plugin assembly is signed with the PUBLIC sample key (HelloWorld.Plugins.SAMPLE-ONLY.snk)."
+          else
+            plugin="- No plugin assembly: the plugin isn't linked to the solution yet (docs/plugins.md)."
+          fi
+          cat > "$out/NOT-FOR-DEPLOYMENT.txt" <<EOF
+          SAMPLE PACKAGES - NOT FOR DEPLOYMENT
+
+          Built by CI from commit $GITHUB_SHA for inspection only.
+          - Sample publisher PPWorkstation (prefix ppw). Real projects use their own publisher.
+          $plugin
+          - Never import them into any environment. This repository has no deployment.
+          EOF
+
+      - name: Upload sample packages
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: HelloWorld-SAMPLE-packages-NOT-FOR-DEPLOYMENT
+          path: ${{ runner.temp }}/packages
+          retention-days: 7
+          if-no-files-found: error
+
+  # The single check to require on main: it fails unless every job above succeeded.
+  ci-ok:
+    name: ci-ok
+    if: ${{ always() }}
+    needs: [mcp-guards, build]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions: {}
+    steps:
+      - name: All jobs succeeded
+        env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: |
+          echo "Job results: $RESULTS"
+          for r in $RESULTS; do
+            if [ "$r" != "success" ]; then exit 1; fi
+          done

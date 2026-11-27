@@ -1,0 +1,50 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    net462  = the assembly that is deployed to Dataverse (packed into the solution).
+    net10.0 = the same source, built ONLY so the unit tests can run on Linux.
+              It is never deployed. See docs/plugins.md.
+  -->
+  <PropertyGroup>
+    <TargetFrameworks>net462;net10.0</TargetFrameworks>
+    <LangVersion>latest</LangVersion>
+    <RootNamespace>HelloWorld.Plugins</RootNamespace>
+    <AssemblyVersion>1.0.0.0</AssemblyVersion>
+    <FileVersion>1.0.0.0</FileVersion>
+    <IsPackable>false</IsPackable>
+
+    <!--
+      SAMPLE ONLY: this key exists so the sample builds out of the box. It is
+      public in this repository and must never sign a production assembly.
+      Customer projects generate their own key (docs/customer-setup.md).
+    -->
+    <SignAssembly>true</SignAssembly>
+    <AssemblyOriginatorKeyFile>HelloWorld.Plugins.SAMPLE-ONLY.snk</AssemblyOriginatorKeyFile>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Build targets the Dataverse solution project (.cdsproj) calls on referenced plugin projects. -->
+    <PackageReference Include="Microsoft.PowerApps.MSBuild.Plugin" Version="2.16.1" PrivateAssets="All" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(TargetFramework)' == 'net462'">
+    <PackageReference Include="Microsoft.CrmSdk.CoreAssemblies" Version="9.0.2.60" PrivateAssets="All" />
+    <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" PrivateAssets="All" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(TargetFramework)' == 'net10.0'">
+    <!-- Provides the Microsoft.Xrm.Sdk types on modern .NET, for tests only. -->
+    <PackageReference Include="Microsoft.PowerPlatform.Dataverse.Client" Version="1.2.27" />
+    <!--
+      Security overrides: Dataverse.Client 1.2.27 pulls in
+      System.Security.Cryptography.Xml 8.0.2 and System.Security.Cryptography.Pkcs 8.0.1,
+      which have known high/moderate advisories (NuGetAudit NU1902/NU1903).
+      Pinning patched versions here removes them. They only affect the test-only
+      net10.0 build, never the deployed net462 assembly. Remove these lines once
+      Dataverse.Client depends on patched versions itself (see docs/plugins.md).
+    -->
+    <PackageReference Include="System.Security.Cryptography.Pkcs" Version="11.0.0" />
+    <PackageReference Include="System.Security.Cryptography.Xml" Version="11.0.0" />
+  </ItemGroup>
+
+</Project>

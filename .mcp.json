@@ -1,0 +1,27 @@
+{
+  "mcpServers": {
+    "dataverse": {
+      "type": "stdio",
+      "command": "dataverse",
+      "args": ["mcp", "${PP_DEV_URL}"],
+      "tools": ["*"]
+    },
+    "azure-devops": {
+      "type": "stdio",
+      "command": "mcp-server-azuredevops",
+      "args": ["${AZDO_ORG}", "--authentication", "azcli", "--domains", "core", "search"],
+      "tools": ["*"]
+    },
+    "microsoft-learn": {
+      "type": "http",
+      "url": "https://learn.microsoft.com/api/mcp",
+      "tools": ["*"]
+    },
+    "playwright": {
+      "type": "stdio",
+      "command": "playwright-mcp",
+      "args": ["--headless", "--isolated", "--browser", "chromium"],
+      "tools": ["*"]
+    }
+  }
+}

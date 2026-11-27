@@ -1,0 +1,33 @@
+# Build output
+bin/
+obj/
+*.user
+.vs/
+
+# Test output
+TestResults/
+coverage/
+playwright-report/
+test-results/
+.playwright-mcp/
+
+# Secrets and local auth material: never commit these
+.env
+.env.*
+*.pfx
+*.p12
+*.pem
+*.key
+*.snk
+# ...except the clearly marked, non-production sample signing key
+!src/plugins/HelloWorld.Plugins/HelloWorld.Plugins.SAMPLE-ONLY.snk
+# Claude Code per-user settings (local MCP approvals and permissions)
+.claude/settings.local.json
+
+# Filled-in Power Platform deployment settings files hold environment-specific values
+config/deploymentSettings.*.json
+!config/deploymentSettings.template.json
+
+# Tool caches
+node_modules/
+.azure/
