@@ -24,7 +24,7 @@
 
   <ItemGroup>
     <!-- Build targets the Dataverse solution project (.cdsproj) calls on referenced plugin projects. -->
-    <PackageReference Include="Microsoft.PowerApps.MSBuild.Plugin" Version="2.16.1" PrivateAssets="All" />
+    <PackageReference Include="Microsoft.PowerApps.MSBuild.Plugin" Version="2.17.1" PrivateAssets="All" />
   </ItemGroup>
 
   <ItemGroup Condition="'$(TargetFramework)' == 'net462'">
