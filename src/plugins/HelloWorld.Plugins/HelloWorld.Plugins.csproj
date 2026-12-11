@@ -43,7 +43,7 @@
       net10.0 build, never the deployed net462 assembly. Remove these lines once
       Dataverse.Client depends on patched versions itself (see docs/plugins.md).
     -->
-    <PackageReference Include="System.Security.Cryptography.Pkcs" Version="11.0.0" />
+    <PackageReference Include="System.Security.Cryptography.Pkcs" Version="11.0.1" />
     <PackageReference Include="System.Security.Cryptography.Xml" Version="11.0.0" />
   </ItemGroup>
 
