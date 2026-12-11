@@ -24,9 +24,9 @@
       },
       "Microsoft.PowerApps.MSBuild.Plugin": {
         "type": "Direct",
-        "requested": "[2.16.1, )",
-        "resolved": "2.16.1",
-        "contentHash": "LgWQd+8rMR73X7/5kX0U7fv5e/KOSXbGaGMwt3o5wBoRKKPiuf6OeHwqrQpuCH0etDpILfq681/w8U0JtjsGJw=="
+        "requested": "[2.17.1, )",
+        "resolved": "2.17.1",
+        "contentHash": "qiOf2OKV20U+WbJzP1Hm3iO1fp9GjOxuSE2L1t77B92ve/XjJczRRYGMDCt0/souatYbxdYoLwG+b/1G7DlPAA=="
       },
       "Microsoft.Bcl.AsyncInterfaces": {
         "type": "Transitive",
@@ -120,9 +120,9 @@
     "net10.0": {
       "Microsoft.PowerApps.MSBuild.Plugin": {
         "type": "Direct",
-        "requested": "[2.16.1, )",
-        "resolved": "2.16.1",
-        "contentHash": "LgWQd+8rMR73X7/5kX0U7fv5e/KOSXbGaGMwt3o5wBoRKKPiuf6OeHwqrQpuCH0etDpILfq681/w8U0JtjsGJw=="
+        "requested": "[2.17.1, )",
+        "resolved": "2.17.1",
+        "contentHash": "qiOf2OKV20U+WbJzP1Hm3iO1fp9GjOxuSE2L1t77B92ve/XjJczRRYGMDCt0/souatYbxdYoLwG+b/1G7DlPAA=="
       },
       "Microsoft.PowerPlatform.Dataverse.Client": {
         "type": "Direct",
